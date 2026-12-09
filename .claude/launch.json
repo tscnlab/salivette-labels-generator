@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "labels-page",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-c", "import runpy, sys; runpy.run_path('tools/build_site.py'); sys.argv = ['http.server', '8765', '--bind', '127.0.0.1', '--directory', '_site']; runpy.run_module('http.server', run_name='__main__')"],
+      "port": 8765
+    }
+  ]
+}

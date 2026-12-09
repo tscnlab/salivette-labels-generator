@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salivette label generator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23245d63'/%3E%3Cpath d='M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM10 10h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <h1>Salivette label generator</h1>
+      <p class="lede">Make printable QR-code labels for saliva sample tubes. Everything runs in your browser: nothing is uploaded.</p>
+    </div>
+    <div id="status" class="status status-loading" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="status-text">Starting the generator… (about 10 seconds the first time)</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <form id="form" class="card form" novalidate autocomplete="off">
+      <section class="step">
+        <h2><span class="step-num">1</span> Study</h2>
+        <div class="field-row">
+          <div class="field" data-field="project_code">
+            <label for="project_code">Project code</label>
+            <input id="project_code" name="project_code" spellcheck="false" placeholder="e.g. BinIntMel">
+            <p class="hint">Stored inside the QR code.</p>
+            <ul class="messages"></ul>
+          </div>
+          <div class="field" data-field="short_code">
+            <label for="short_code">Short code</label>
+            <input id="short_code" name="short_code" spellcheck="false" placeholder="e.g. BIM">
+            <p class="hint">Printed next to the QR code. 2–4 letters work best.</p>
+            <ul class="messages"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="step-num">2</span> Participants and samples</h2>
+        <div class="field" data-field="participants">
+          <label for="participants">Participant IDs</label>
+          <input id="participants" name="participants" spellcheck="false" placeholder="e.g. 254-298">
+          <p class="hint">Ranges and lists, separated by commas: <code>254-298</code>, <code>1, 5, 7</code> or <code>P01-P10</code>.</p>
+          <ul class="messages"></ul>
+        </div>
+        <div class="field-row">
+          <div class="field" data-field="sessions">
+            <label for="sessions">Sessions</label>
+            <input id="sessions" name="sessions" spellcheck="false" placeholder="e.g. A, B, C, D">
+            <p class="hint">e.g. <code>A, B, C, D</code> or <code>A-D</code></p>
+            <ul class="messages"></ul>
+          </div>
+          <div class="field" data-field="samples">
+            <label for="samples">Samples per session</label>
+            <input id="samples" name="samples" spellcheck="false" placeholder="e.g. 1-11">
+            <p class="hint">Sample numbers 0–99, e.g. <code>1-11</code></p>
+            <ul class="messages"></ul>
+          </div>
+        </div>
+        <div class="field" data-field="general"><ul class="messages"></ul></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="step-num">3</span> Export</h2>
+        <fieldset class="choices">
+          <legend>Make one PDF per</legend>
+          <label class="choice">
+            <input type="radio" name="pdf_per" value="participant" checked>
+            <span class="choice-body">
+              <span class="choice-title">Participant</span>
+              <span class="choice-desc" id="participant-desc">All sessions of a participant in one PDF</span>
+            </span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="pdf_per" value="session">
+            <span class="choice-body">
+              <span class="choice-title">Session</span>
+              <span class="choice-desc" id="session-desc">A separate PDF for each participant and session</span>
+            </span>
+          </label>
+        </fieldset>
+        <p id="output" class="output" hidden>
+          <span class="output-label">You will get</span>
+          <span class="output-name" id="output-name"></span>
+          <span class="output-desc" id="output-desc"></span>
+        </p>
+
+        <div class="destination">
+          <span class="destination-label">Save to</span>
+          <div id="folder-supported" class="destination-body" hidden>
+            <span id="folder-name" class="folder-name folder-none">Your downloads folder</span>
+            <button type="button" id="choose-folder" class="btn btn-secondary">Choose folder…</button>
+            <button type="button" id="clear-folder" class="btn btn-link" hidden>Use downloads folder</button>
+          </div>
+          <div id="folder-unsupported" class="destination-body" hidden>
+            <span class="folder-name folder-none">Your downloads folder</span>
+            <p class="hint">To pick a folder, open this page in Chrome or Edge. Your browser may also ask where to save the file, depending on its settings.</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="generate" class="btn btn-primary" disabled>Generate labels</button>
+          <button type="button" id="cancel" class="btn btn-secondary" hidden>Stop</button>
+        </div>
+        <div id="progress" class="progress" hidden>
+          <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+          <p id="progress-text" class="progress-text"></p>
+        </div>
+        <div id="result" class="result" hidden role="status"></div>
+      </section>
+    </form>
+
+    <aside class="card preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">Preview</h2>
+      <div class="label-frame">
+        <img id="preview-img" alt="Preview of the first label" hidden>
+        <p id="preview-empty" class="preview-empty">The first label appears here.</p>
+      </div>
+      <dl class="example">
+        <div><dt>QR code contains</dt><dd><code id="example-qr">–</code></dd></div>
+        <div><dt>Printed text</dt><dd><code id="example-printed">–</code></dd></div>
+      </dl>
+      <div id="summary" class="summary"></div>
+      <p class="fine-print">Labels are in the order: session, then sample. Each label is one page of the PDF, ready for the Zebra label printer.</p>
+    </aside>
+  </main>
+
+  <footer class="page-footer">
+    <p>Runs Python in the browser with <a href="https://pyodide.org">Pyodide</a>. Source code and local version: <a href="https://github.com/tscnlab/salivette-labels-generator">tscnlab/salivette-labels-generator</a>.</p>
+  </footer>
+
+  <dialog id="confirm" class="dialog">
+    <form method="dialog">
+      <h3 id="confirm-title">Replace existing files?</h3>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn btn-secondary">Cancel</button>
+        <button value="ok" class="btn btn-primary">Replace</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
