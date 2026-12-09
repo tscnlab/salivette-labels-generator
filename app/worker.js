@@ -13,7 +13,7 @@ async function init() {
   const pyodide = await loadPyodide();
   await pyodide.loadPackage(["pillow", "micropip"]);
   await pyodide.pyimport("micropip").install(`qrcode==${QRCODE_VERSION}`);
-  const response = await fetch("labels.py", { cache: "no-cache" });
+  const response = await fetch("labels.py?v=__BUILD__"); // __BUILD__: set by tools/build_site.py
   if (!response.ok) throw new Error(`Could not load labels.py (HTTP ${response.status})`);
   pyodide.FS.writeFile("labels.py", await response.text());
   labels = pyodide.pyimport("labels");

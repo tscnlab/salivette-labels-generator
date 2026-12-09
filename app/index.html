@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Salivette label generator</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23245d63'/%3E%3Cpath d='M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM10 10h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=__BUILD__">
+  <script src="app.js?v=__BUILD__" defer></script>
 </head>
 <body>
   <header class="page-header">
@@ -65,8 +65,12 @@
         <div class="field" data-field="general"><ul class="messages"></ul></div>
       </section>
 
-      <section class="step">
-        <h2><span class="step-num">3</span> Label</h2>
+      <details class="step step-optional" id="label-step">
+        <summary>
+          <h2><span class="step-num">3</span> Label settings <span class="optional-tag">optional</span></h2>
+          <span class="step-summary" id="label-summary">28 × 14 mm · 300 dpi · two lines</span>
+        </summary>
+        <p class="hint step-intro">The defaults match the current label roll (28 × 14 mm) and the Zebra ZD621-300dpi printer. Change them only for a different roll or printer.</p>
         <div class="field-row field-row-3">
           <div class="field" data-field="label_width_mm">
             <label for="label_width_mm">Width (mm)</label>
@@ -109,7 +113,7 @@
           </label>
         </fieldset>
         <div class="field" data-field="text_layout"><ul class="messages"></ul></div>
-      </section>
+      </details>
 
       <section class="step">
         <h2><span class="step-num">4</span> Export</h2>
@@ -139,14 +143,14 @@
         <div class="destination">
           <span class="destination-label">Save to</span>
           <div id="folder-supported" class="destination-body" hidden>
-            <span id="folder-name" class="folder-name folder-none">Your downloads folder</span>
+            <span class="folder-chip"><svg class="folder-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h4.2l1.5 1.5h7.3v8.5h-13z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span id="folder-name">Your downloads folder</span></span>
             <button type="button" id="choose-folder" class="btn btn-secondary">Choose folder…</button>
             <button type="button" id="clear-folder" class="btn btn-link" hidden>Use downloads folder</button>
           </div>
           <div id="folder-unsupported" class="destination-body" hidden>
-            <span class="folder-name folder-none">Your downloads folder</span>
-            <p class="hint">Your browser may ask where to save the file, or it will save it to your downloads folder, depending on its settings.</p>
+            <span class="folder-chip"><svg class="folder-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h4.2l1.5 1.5h7.3v8.5h-13z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>Your downloads folder</span></span>
           </div>
+          <p class="hint destination-hint">In Chrome or Edge, you can choose the folder to save to. In Firefox and other browsers, the file goes to the browser's default download location (usually your downloads folder), or the browser asks where to save it.</p>
         </div>
 
         <div class="actions">

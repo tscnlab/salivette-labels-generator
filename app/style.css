@@ -90,6 +90,40 @@ h1 { margin: 0 0 4px; font-size: 1.75rem; letter-spacing: -0.01em; }
 @media (max-width: 860px) { .preview { position: static; } }
 
 .step + .step { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 28px; }
+.step-optional > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.step-optional > summary::-webkit-details-marker { display: none; }
+.step-optional > summary h2 { margin: 0; }
+.step-optional > summary h2::after {
+  content: "";
+  width: 8px; height: 8px;
+  margin-left: 4px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.step-optional[open] > summary h2::after { transform: rotate(45deg); }
+.step-optional > summary:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 4px; border-radius: 6px; }
+.step-optional[open] > summary { margin-bottom: 16px; }
+.optional-tag {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.step-summary { color: var(--muted); font-size: 0.875rem; }
+.step-intro { margin: 0 0 16px; }
 h2 {
   display: flex;
   align-items: center;
@@ -192,14 +226,26 @@ h2 {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 12px;
-  align-items: baseline;
+  align-items: center;
   margin: 20px 0 24px;
 }
 .destination-label { font-weight: 600; }
 .destination-body { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-.destination-body .hint { flex-basis: 100%; margin: 0; }
-.folder-name { font-family: var(--mono); font-size: 0.92rem; }
-.folder-none { font-family: var(--font); color: var(--muted); }
+.destination-hint { grid-column: 2; margin: 0; }
+.folder-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+.folder-icon { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.folder-chosen { font-family: var(--mono); font-size: 0.92rem; }
 
 .btn {
   font: inherit;

@@ -30,7 +30,7 @@ const plural = (n, word) => `${fmt(n)} ${word}${n === 1 ? "" : "s"}`;
 // ---------------------------------------------------------------------------
 // Worker communication
 // ---------------------------------------------------------------------------
-const worker = new Worker("worker.js");
+const worker = new Worker("worker.js?v=__BUILD__"); // __BUILD__: set by tools/build_site.py
 const pending = new Map(); // id -> {resolve, reject, onEvent}
 let nextId = 1;
 let workerReady = false;
@@ -151,7 +151,17 @@ async function runCheck() {
   }
 }
 
+const LABEL_FIELDS = ["label_width_mm", "label_height_mm", "printer_dpi", "text_layout"];
+
+function updateLabelSummary() {
+  const v = readForm();
+  const layout = v.text_layout === "one_line" ? "one line" : "two lines";
+  $("label-summary").textContent = `${v.label_width_mm} × ${v.label_height_mm} mm · ${v.printer_dpi} dpi · ${layout}`;
+}
+
 function showIssues(issues) {
+  // Open the label settings when one of them has a problem, so it is not hidden.
+  if (issues.some((i) => LABEL_FIELDS.includes(i.field) && i.level === "error")) $("label-step").open = true;
   for (const box of form.querySelectorAll(".field")) {
     const name = box.dataset.field;
     const mine = issues.filter((i) => i.field === name);
@@ -240,7 +250,7 @@ $("clear-folder").addEventListener("click", () => {
 function showFolder() {
   const name = $("folder-name");
   name.textContent = folderHandle ? folderHandle.name : "Your downloads folder";
-  name.classList.toggle("folder-none", !folderHandle);
+  name.classList.toggle("folder-chosen", Boolean(folderHandle));
   $("choose-folder").textContent = folderHandle ? "Change folder…" : "Choose folder…";
   $("clear-folder").hidden = !folderHandle;
 }
@@ -372,10 +382,12 @@ $("cancel").addEventListener("click", () => {
 // Start
 // ---------------------------------------------------------------------------
 loadForm();
+updateLabelSummary();
 showFolder();
 for (const f of FIELDS) {
   form.elements[f].addEventListener(f === "printer_dpi" ? "change" : "input", () => {
     saveForm();
+    updateLabelSummary();
     showResult("", "");
     scheduleCheck();
   });
@@ -384,6 +396,7 @@ for (const name of Object.keys(RADIOS)) {
   for (const r of form.elements[name]) {
     r.addEventListener("change", () => {
       saveForm();
+      updateLabelSummary();
       showResult("", "");
       scheduleCheck(0);
     });
