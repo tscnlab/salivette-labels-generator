@@ -18,15 +18,15 @@ import labels
 # settings (same text format as the web page)
 
 settings_form = {
-    "project_code": "BinIntMel",  # stored in the QR code
+    "project_code": "BinIntMel",  # project name, stored in the QR code
     "short_code": "BIM",  # printed next to the QR code
-    "participants": "254-298",  # e.g. "254-298", "1, 5, 7" or "P01-P10"
-    "sessions": "A, B, C, D",  # e.g. "A, B, C, D" or "A-D"
-    "samples": "1-11",  # e.g. "1-11"
+    "participants": "100",  # e.g. "254-298", "1, 5, 7" or "P01-P10"
+    "sessions": "A, B, C, D",  # letters only, e.g. "A, B, C, D" or "A-D"
+    "samples": "1-9",  # e.g. "1-11"
     "pdf_per": "participant",  # "participant" (all sessions in one PDF) or "session"
 }
 
-outputFolder = Path(r"D:\NextCloud\BinIntMel\materials\salivette labels")
+outputFolder = Path(r".")
 
 # _______________________________
 # check

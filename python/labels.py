@@ -56,7 +56,8 @@ MAX_SAMPLE_NUMBER = 99  # printed with two digits
 PDF_PER = ("participant", "session")  # one PDF per participant, or per participant and session
 
 _CODE_PATTERN = re.compile(r"^[A-Za-z0-9-]+$")  # project and short codes
-_ID_PATTERN = re.compile(r"^[A-Za-z0-9]+$")  # participant IDs and sessions
+_ID_PATTERN = re.compile(r"^[A-Za-z0-9]+$")  # participant IDs
+_SESSION_PATTERN = re.compile(r"^[A-Za-z]+$")  # sessions: letters only, so they stand out from the digits
 _LIST_SPLIT = re.compile(r"[,;\s]+")
 _RANGE = re.compile(r"^([A-Za-z]*)(\d+)-([A-Za-z]*)(\d+)$")
 _LETTER_RANGE = re.compile(r"^([A-Za-z])-([A-Za-z])$")
@@ -192,10 +193,10 @@ def parse_sessions(text: str) -> tuple[list[str], list[str]]:
                 errors.append(f"The range '{token}' is not valid; write it like 'A-D'.")
                 continue
             sessions.extend(chr(c) for c in range(ord(a), ord(b) + 1))
-        elif _ID_PATTERN.match(token):
+        elif _SESSION_PATTERN.match(token):
             sessions.append(token)
         else:
-            errors.append(f"'{token}' is not a valid session code: use only letters and digits.")
+            errors.append(f"'{token}' is not a valid session: use only letters (e.g. A, B, C), no digits.")
     return sessions, errors
 
 
@@ -229,7 +230,7 @@ def parse_form(form: dict) -> tuple[LabelSettings | None, list[Issue]]:
 
     project = form["project_code"].strip()
     short = form["short_code"].strip()
-    for field, value, name in [("project_code", project, "Project code"), ("short_code", short, "Short code")]:
+    for field, value, name in [("project_code", project, "Project name"), ("short_code", short, "Short code")]:
         if not value:
             err(field, f"{name} is required.")
         elif not _CODE_PATTERN.match(value):
@@ -335,7 +336,7 @@ def check_settings(settings: LabelSettings) -> tuple[int | None, list[Issue]]:
         issues.append(Issue(
             "project_code", "error",
             f"The QR text '{longest_qr}' is too long ({len(longest_qr)} characters; up to "
-            f"{QR_SAFE_CHARACTERS} always fit). Shorten the project code by about {excess} "
+            f"{QR_SAFE_CHARACTERS} always fit). Shorten the project name by about {excess} "
             "characters, or use shorter participant or session codes.",
         ))
     else:
@@ -364,17 +365,11 @@ def check_settings(settings: LabelSettings) -> tuple[int | None, list[Issue]]:
         issues.append(Issue(
             "general", "error",
             f"Different samples would get the same printed text, e.g. '{dup_printed[0]}'. "
-            "This happens when participant IDs and session codes run into each other; "
-            "use letters for sessions or IDs of equal length.",
+            "This happens when participant IDs ending in letters run into the session letters; "
+            "use participant IDs that end in a digit.",
         ))
     assert not _duplicates(qr_texts), "QR texts must be unique when IDs are unique"
 
-    if any(any(c.isdigit() for c in s) for s in settings.sessions) and not dup_printed:
-        issues.append(Issue(
-            "sessions", "warning",
-            "Session codes with digits are easy to misread on the printed text "
-            "(e.g. '2541 01'); letters are clearer.",
-        ))
     return font_size, issues
 
 
