@@ -6,18 +6,44 @@ Generate PDF documents with QR-code labels for salivette tubes, to print on the 
 
 **Open the label generator in your browser (no installation):** https://tscnlab.github.io/salivette-labels-generator/
 
-1. Fill in the project code, short code, participant IDs, sessions and samples. The page checks the settings as you type and shows a preview of the first label.
-2. Choose whether to make one PDF per participant (all sessions together) or one PDF per session.
-3. Click *Generate labels*. If there is only one PDF, it is saved as a PDF; if there are several, they are saved together in one ZIP file. In Chrome and Edge you can choose the folder to save into; other browsers save to the downloads folder.
+1. Fill in the project name, short code, participant IDs, sessions and samples. The page checks the settings as you type and shows a preview of the first label.
+2. Check the label size (width across the roll, height along the roll), the printer resolution, and choose whether the text is printed on one or two lines.
+3. Choose whether to make one PDF per participant (all sessions together) or one PDF per session.
+4. Click *Generate labels*. If there is only one PDF, it is saved as a PDF; if there are several, they are saved together in one ZIP file. In Chrome and Edge you can choose the folder to save into; other browsers save to the downloads folder.
 
 Everything runs in your browser ([Pyodide](https://pyodide.org)); nothing is uploaded.
 
+## Labels
+
+| | Format | Example |
+|---|---|---|
+| QR code content | `<project>_<participant>_<session>_<sample>` | `BinIntMel_254_A_01` |
+| Printed text, one line | `<short> <participant><session><sample>` | `BIM 254A01` |
+| Printed text, two lines | `<short> <participant>` above a larger `<session><sample>` | `BIM 254` / `A01` |
+| PDF per participant | `participant_<participant>_<sessions>.pdf` | `participant_254_A-B-C-D.pdf` |
+| PDF per session | `participant_<participant>_<session>.pdf` | `participant_254_A.pdf` |
+| ZIP file | `<project>_salivette_labels.zip` | `BinIntMel_salivette_labels.zip` |
+
+Each PDF has one label per page, ordered by session and then by sample. Sample numbers are printed with two digits (00–99).
+
+Each page is exactly the size of one label (default 28 × 14 mm, as on the current label roll) and is drawn in whole printer dots (default 300 dpi, Zebra ZD621-300dpi), so the printer does not need to resize it. The QR code and the text below it are centred on the label, with at least 1 mm free at every edge. Viewed with the QR code on top, the label's long side is vertical; when the label is wider (across the roll) than high, the page content is turned so that the QR code sits at the label's left end.
+
+Checks run before anything is made:
+
+- the project name and short code contain only letters, digits and `-` (no spaces, `_` or accents);
+- participant IDs contain only letters and digits, and sessions only letters;
+- no participant, session or sample is listed twice;
+- the QR text fits in the fixed QR code size (version 3, high error correction; up to 24 characters always fit), so the QR modules print at the same size for every project;
+- the label is large enough for the QR code (QR squares of at least 0.25 mm; a warning appears below 0.3 mm);
+- the printed text fits below the QR code: the text is set as large as fits, and settings that would need text smaller than 1.6 mm are refused;
+- no two labels get the same printed text.
+
 ## Print labels
 
-The labels are printed on the Zebra ZD621 label printer (300 dpi).
+The labels are created to be printed on the Zebra ZD621 label printer (300 dpi).
 
 - Printer documentation and downloads: https://www.zebra.com/de/de/support-downloads/printers/desktop/zd621.html#pageandfilelist
-- How to change the label roll: https://www.youtube.com/watch?v=DKsMGWaqfNU
+- How to change the printer ink roll: https://www.youtube.com/watch?v=DKsMGWaqfNU
 
 To print:
 
@@ -43,25 +69,7 @@ To print:
 
      4. Click *OK*. Back in the print dialog, click *Apply*, then *Print*.
 
-## Labels
 
-| | Format | Example |
-|---|---|---|
-| QR code content | `<project>_<participant>_<session>_<sample>` | `BinIntMel_254_A_01` |
-| Printed text | `<short> <participant><session><sample>` | `BIM 254A01` |
-| PDF per participant | `participant_<participant>_<sessions>.pdf` | `participant_254_A-B-C-D.pdf` |
-| PDF per session | `participant_<participant>_<session>.pdf` | `participant_254_A.pdf` |
-| ZIP file | `<project>_salivette_labels.zip` | `BinIntMel_salivette_labels.zip` |
-
-Each PDF has one label per page, ordered by session and then by sample. Sample numbers are printed with two digits (0–99).
-
-Checks run before anything is made:
-
-- codes contain only letters, digits and `-` (no spaces, `_` or accents);
-- no participant, session or sample is listed twice;
-- the QR text fits in the fixed QR code size (version 3, high error correction; up to 24 characters always fit), so the QR modules print at the same size for every project;
-- the printed text fits next to the QR code (the font shrinks from 48 px down to 32 px if needed; below that the settings are refused);
-- no two labels get the same printed text.
 
 ## For maintainers
 

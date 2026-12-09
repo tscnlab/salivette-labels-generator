@@ -24,6 +24,10 @@ settings_form = {
     "sessions": "A, B, C, D",  # letters only, e.g. "A, B, C, D" or "A-D"
     "samples": "1-9",  # e.g. "1-11"
     "pdf_per": "participant",  # "participant" (all sessions in one PDF) or "session"
+    "label_width_mm": 28,  # across the roll (across the print head)
+    "label_height_mm": 14,  # along the roll
+    "printer_dpi": 300,  # Zebra ZD621-300dpi
+    "text_layout": "two_lines",  # "one_line" or "two_lines"
 }
 
 outputFolder = Path(r".")
@@ -32,9 +36,9 @@ outputFolder = Path(r".")
 # check
 
 settings, issues = labels.parse_form(settings_form)
-font_size = None
+layout = None
 if settings is not None:
-    font_size, more = labels.check_settings(settings)
+    layout, more = labels.check_settings(settings)
     issues += more
 for issue in issues:
     print(f"{issue.level.upper()} ({issue.field}): {issue.message}")
@@ -48,5 +52,5 @@ if not outputFolder.is_dir():
 
 for pdf in labels.pdf_files(settings):
     pdfFile = outputFolder / pdf.name
-    pdfFile.write_bytes(labels.make_pdf(settings, pdf, font_size))
+    pdfFile.write_bytes(labels.make_pdf(settings, layout, pdf))
     print(pdfFile)

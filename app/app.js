@@ -3,16 +3,24 @@
 // Output rule: one PDF is saved as it is; several PDFs are saved as one ZIP file.
 "use strict";
 
-const FIELDS = ["project_code", "short_code", "participants", "sessions", "samples"];
+const FIELDS = [
+  "project_code", "short_code", "participants", "sessions", "samples",
+  "label_width_mm", "label_height_mm", "printer_dpi",
+];
+const RADIOS = { pdf_per: ["participant", "session"], text_layout: ["two_lines", "one_line"] };
 const DEFAULTS = {
   project_code: "BinIntMel",
   short_code: "BIM",
-  participants: "254-298",
-  sessions: "A, B, C, D",
-  samples: "1-11",
+  participants: "001",
+  sessions: "A-D",
+  samples: "1-9",
+  label_width_mm: "28",
+  label_height_mm: "14",
+  printer_dpi: "300",
   pdf_per: "participant",
+  text_layout: "two_lines",
 };
-const STORAGE_KEY = "salivette-labels-form-v1";
+const STORAGE_KEY = "salivette-labels-form-v3"; // new key: everyone starts from the new defaults
 
 const $ = (id) => document.getElementById(id);
 const form = $("form");
@@ -72,7 +80,7 @@ function setStatus(kind, text) {
 // ---------------------------------------------------------------------------
 function readForm() {
   const values = Object.fromEntries(FIELDS.map((f) => [f, form.elements[f].value]));
-  values.pdf_per = form.elements.pdf_per.value;
+  for (const r of Object.keys(RADIOS)) values[r] = form.elements[r].value;
   return values;
 }
 
@@ -85,7 +93,10 @@ function loadForm() {
   }
   const values = { ...DEFAULTS, ...saved };
   for (const f of FIELDS) form.elements[f].value = values[f];
-  form.elements.pdf_per.value = ["participant", "session"].includes(values.pdf_per) ? values.pdf_per : DEFAULTS.pdf_per;
+  if (!form.elements.printer_dpi.value) form.elements.printer_dpi.value = DEFAULTS.printer_dpi; // unknown saved value
+  for (const [r, options] of Object.entries(RADIOS)) {
+    form.elements[r].value = options.includes(values[r]) ? values[r] : DEFAULTS[r];
+  }
 }
 
 function saveForm() {
@@ -174,6 +185,13 @@ function showSummary(s, ok) {
   const detail = document.createElement("p");
   detail.textContent = `${plural(s.participants, "participant")} × ${plural(s.sessions, "session")} × ${plural(s.samples, "sample")}`;
   summary.replaceChildren(big, detail);
+  if (s.layout) {
+    const [w, h] = s.layout.label_mm;
+    const size = document.createElement("p");
+    size.textContent =
+      `Label ${w} × ${h} mm · QR code ${s.layout.qr_mm} mm · text ${s.layout.font_mm.join(" and ")} mm`;
+    summary.append(size);
+  }
 
   const perParticipant = s.participants;
   const perSession = s.participants * s.sessions;
@@ -272,7 +290,7 @@ function setBusy(on) {
   busy = on;
   form.classList.toggle("busy", on);
   for (const f of FIELDS) form.elements[f].disabled = on;
-  for (const r of form.elements.pdf_per) r.disabled = on;
+  for (const name of Object.keys(RADIOS)) for (const r of form.elements[name]) r.disabled = on;
   $("choose-folder").disabled = on;
   $("clear-folder").disabled = on;
   $("cancel").hidden = !on;
@@ -356,16 +374,18 @@ $("cancel").addEventListener("click", () => {
 loadForm();
 showFolder();
 for (const f of FIELDS) {
-  form.elements[f].addEventListener("input", () => {
+  form.elements[f].addEventListener(f === "printer_dpi" ? "change" : "input", () => {
     saveForm();
     showResult("", "");
     scheduleCheck();
   });
 }
-for (const r of form.elements.pdf_per) {
-  r.addEventListener("change", () => {
-    saveForm();
-    showResult("", "");
-    scheduleCheck(0);
-  });
+for (const name of Object.keys(RADIOS)) {
+  for (const r of form.elements[name]) {
+    r.addEventListener("change", () => {
+      saveForm();
+      showResult("", "");
+      scheduleCheck(0);
+    });
+  }
 }

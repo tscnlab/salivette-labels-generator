@@ -26,7 +26,7 @@
         <h2><span class="step-num">1</span> Study</h2>
         <div class="field-row">
           <div class="field" data-field="project_code">
-            <label for="project_code">Project code</label>
+            <label for="project_code">Project name</label>
             <input id="project_code" name="project_code" spellcheck="false" placeholder="e.g. BinIntMel">
             <p class="hint">Stored inside the QR code.</p>
             <ul class="messages"></ul>
@@ -52,7 +52,7 @@
           <div class="field" data-field="sessions">
             <label for="sessions">Sessions</label>
             <input id="sessions" name="sessions" spellcheck="false" placeholder="e.g. A, B, C, D">
-            <p class="hint">e.g. <code>A, B, C, D</code> or <code>A-D</code></p>
+            <p class="hint">Letters only, e.g. <code>A, B, C, D</code> or <code>A-D</code></p>
             <ul class="messages"></ul>
           </div>
           <div class="field" data-field="samples">
@@ -66,7 +66,53 @@
       </section>
 
       <section class="step">
-        <h2><span class="step-num">3</span> Export</h2>
+        <h2><span class="step-num">3</span> Label</h2>
+        <div class="field-row field-row-3">
+          <div class="field" data-field="label_width_mm">
+            <label for="label_width_mm">Width (mm)</label>
+            <input id="label_width_mm" name="label_width_mm" inputmode="decimal" placeholder="e.g. 28">
+            <p class="hint">Across the roll</p>
+            <ul class="messages"></ul>
+          </div>
+          <div class="field" data-field="label_height_mm">
+            <label for="label_height_mm">Height (mm)</label>
+            <input id="label_height_mm" name="label_height_mm" inputmode="decimal" placeholder="e.g. 14">
+            <p class="hint">Along the roll</p>
+            <ul class="messages"></ul>
+          </div>
+          <div class="field" data-field="printer_dpi">
+            <label for="printer_dpi">Printer resolution</label>
+            <select id="printer_dpi" name="printer_dpi">
+              <option value="203">203 dpi</option>
+              <option value="300">300 dpi</option>
+              <option value="600">600 dpi</option>
+            </select>
+            <p class="hint">Shown in the printer name, e.g. ZD621-300dpi</p>
+            <ul class="messages"></ul>
+          </div>
+        </div>
+        <fieldset class="choices">
+          <legend>Printed text</legend>
+          <label class="choice">
+            <input type="radio" name="text_layout" value="two_lines" checked>
+            <span class="choice-body">
+              <span class="choice-title">Two lines</span>
+              <span class="choice-desc">Participant above a larger session and sample, e.g. <code>BIM 254</code> / <code>A01</code></span>
+            </span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="text_layout" value="one_line">
+            <span class="choice-body">
+              <span class="choice-title">One line</span>
+              <span class="choice-desc">Everything on one smaller line, e.g. <code>BIM 254A01</code></span>
+            </span>
+          </label>
+        </fieldset>
+        <div class="field" data-field="text_layout"><ul class="messages"></ul></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="step-num">4</span> Export</h2>
         <fieldset class="choices">
           <legend>Make one PDF per</legend>
           <label class="choice">
@@ -99,7 +145,7 @@
           </div>
           <div id="folder-unsupported" class="destination-body" hidden>
             <span class="folder-name folder-none">Your downloads folder</span>
-            <p class="hint">To pick a folder, open this page in Chrome or Edge. Your browser may also ask where to save the file, depending on its settings.</p>
+            <p class="hint">Your browser may ask where to save the file, or it will save it to your downloads folder, depending on its settings.</p>
           </div>
         </div>
 
@@ -118,7 +164,7 @@
     <aside class="card preview" aria-labelledby="preview-title">
       <h2 id="preview-title">Preview</h2>
       <div class="label-frame">
-        <img id="preview-img" alt="Preview of the first label" hidden>
+        <img id="preview-img" alt="Preview of the first label, as read on the tube" hidden>
         <p id="preview-empty" class="preview-empty">The first label appears here.</p>
       </div>
       <dl class="example">
@@ -126,7 +172,7 @@
         <div><dt>Printed text</dt><dd><code id="example-printed">–</code></dd></div>
       </dl>
       <div id="summary" class="summary"></div>
-      <p class="fine-print">Labels are in the order: session, then sample. Each label is one page of the PDF, ready for the Zebra label printer.</p>
+      <p class="fine-print">Shown as read on the tube, with the QR code on top. Each label is one page of the PDF, exactly the size of the label, in the order: session, then sample.</p>
     </aside>
   </main>
 
